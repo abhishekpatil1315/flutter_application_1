@@ -12,7 +12,8 @@ flutter run
 The initial implementation includes the onboarding and UI-only account flow,
 three-step child profiles, course journey map, Rank/Profile/Settings screens,
 Math Snap, Number Builder, Combo Forge, Grid Hunt, Math Array, Number Leap,
-Pizza Party, per-child local progress, course mastery gates, and a testable
+Pizza Party, Slot Wars, Fraction Clash, Fair Share, Factor Frenzy, Decimal
+Dash, Math Bingo, local progress, course mastery gates, and a testable
 performance recommendation engine.
 Progress is stored locally with
 `shared_preferences`. Authentication, social sign-in, leaderboards, and
@@ -106,6 +107,72 @@ exported asset set does not include pizza artwork.
 Online multiplayer is intentionally disabled. TODO: add a shared session
 backend that distributes identical puzzles and resolves fair two-player
 submissions before exposing a multiplayer mode.
+
+## Slot Wars
+
+Slot Wars is a solo, untimed Course 2 order-of-operations game. Place all the
+unique digit cards into the equation slots, then SLAM. Easy uses addition and
+subtraction; Medium adds multiplication and division; Hard adds parentheses,
+negative results, and target challenges. Maximize/minimize puzzles compare the
+answer against every valid digit arrangement, and target puzzles are generated
+from a reachable arrangement. Wrong answers do not consume attempts. Correct
+rounds award 8 XP and 12 coins.
+
+## Fair Share
+
+Fair Share is a solo, untimed Course 2 equal-sharing game with five challenges
+per session. Easy distributes four digit cards into two groups, Medium
+distributes nine cards into three groups, and Hard distributes twelve cards
+into four groups. Cards are digits 0–9; every card must be used exactly once.
+The generator guarantees a solvable distribution, while validation compares
+group totals so every correct arrangement is accepted. A correct challenge
+awards 8 XP and 12 coins. Difficulty is saved per child profile.
+
+## Factor Frenzy
+
+Factor Frenzy is a separate, solo Course 2 collection game. Easy is a 4×4,
+60-second round with a target from 1–25; Medium and Hard use a 4×5 grid for 45
+seconds, with targets from 25–60 and 1–100 respectively. Only digits 1–9 are
+playable. Correct factors are collected and earn one coin; incorrect cards
+remain. The grid refreshes every 10 seconds, with no refresh countdown shown.
+Easy and Medium keep their target; Hard changes to a different target on every
+refresh. Generated boards guarantee at least three factor cards, and repeated
+values are kept apart orthogonally where possible. Difficulty is saved per
+child profile.
+
+## Decimal Dash
+
+Decimal Dash is a solo, untimed Course 2 decimal game with five challenges per
+session. Easy uses four distinct digit cards to build the largest, smallest, or
+closest decimal (one integer and three fractional places). Closest answers are
+validated by actual numerical distance. Medium rounds a decimal to the nearest
+whole number or tenth; Hard converts familiar fractions to decimals using
+individual digit cards. Answers use exact integer arithmetic, and each correct
+challenge awards 8 XP and 12 coins. Difficulty is saved per child profile.
+
+## Math Bingo
+
+Math Bingo uses a six-card digit deck and separate 3×3 boards. Claim any
+unclaimed board value that can be made from two or three distinct cards. Easy
+uses addition, Medium multiplication, and Hard lets the player choose either.
+Boards are generated only from reachable results; three in a row wins. Solo and
+Player vs AI are playable without a timer. Online Player vs Player is disabled
+until a shared session service can synchronize boards and claims. Human claims
+award one coin.
+
+## Fraction Clash
+
+Fraction Clash is an untimed Course 2 fraction game with five challenges per
+session. Easy uses four digit cards to build the largest or smallest proper
+fraction. Medium uses digits 0–9 to find any fraction strictly between two
+bounds or multiply fractions; equivalent products are accepted. Hard asks the
+player to simplify or multiply and simplify, requiring lowest terms. Medium
+allows eight incorrect attempts and Hard six; Easy is unlimited. Correct
+challenges award 8 XP and 12 coins.
+
+Solo and local two-player modes are available. Local players take turns on the
+same device and share each generated challenge; online play is deferred until a
+shared session backend can synchronize puzzles and submissions.
 
 ## Artwork
 

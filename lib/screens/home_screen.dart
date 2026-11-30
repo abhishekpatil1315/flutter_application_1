@@ -13,6 +13,13 @@ import '../games/math_snap/math_snap_screen.dart';
 import '../games/number_leap/number_leap_screen.dart';
 import '../games/number_builder/number_builder_screen.dart';
 import '../games/pizza_party/pizza_party_screen.dart';
+import '../games/slot_wars/slot_wars_screen.dart';
+import '../games/fraction_clash/fraction_clash_screen.dart';
+import '../games/fair_share/fair_share_screen.dart';
+import '../games/factor_frenzy/factor_frenzy_screen.dart';
+import '../games/decimal_dash/decimal_dash_screen.dart';
+import '../games/math_bingo/math_bingo_logic.dart';
+import '../games/math_bingo/math_bingo_screen.dart';
 import '../theme/app_assets.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animal_avatar.dart';
@@ -118,12 +125,6 @@ class _JourneyTabState extends ConsumerState<JourneyTab> {
               allGames.firstWhere((game) => game.course == startingCourse),
         );
     final selectedCourse = _selectedCourse ?? recommendedGame.course;
-    final canOpenCourse = const RecommendationEngine().isCourseAvailable(
-      learnerStartingCourse: startingCourse,
-      course: selectedCourse,
-      masteredCourses: progress.masteredCourses,
-    );
-
     return Column(
       children: [
         Padding(
@@ -241,7 +242,8 @@ class _JourneyTabState extends ConsumerState<JourneyTab> {
               Expanded(
                 child: _JourneyMap(
                   course: selectedCourse,
-                  courseAvailable: canOpenCourse,
+                  learnerStartingCourse: startingCourse,
+                  masteredCourses: progress.masteredCourses,
                   completedGameIds: progress.completedGameIds,
                   gameStars: progress.gameStars,
                   recommendedGameId: progress.recommendedGameId,
@@ -259,15 +261,41 @@ class _JourneyTabState extends ConsumerState<JourneyTab> {
 class _JourneyMap extends StatelessWidget {
   const _JourneyMap({
     required this.course,
-    required this.courseAvailable,
+    required this.learnerStartingCourse,
+    required this.masteredCourses,
     required this.completedGameIds,
     required this.gameStars,
     required this.recommendedGameId,
     required this.recommendedDifficulty,
   });
 
+  static const _nodeX = <double>[
+    0.60,
+    0.32,
+    0.48,
+    0.72,
+    0.68,
+    0.45,
+    0.28,
+    0.36,
+    0.62,
+    0.73,
+    0.61,
+    0.40,
+    0.28,
+    0.38,
+    0.64,
+    0.74,
+    0.58,
+    0.35,
+    0.28,
+    0.49,
+    0.69,
+  ];
+
   final int course;
-  final bool courseAvailable;
+  final int learnerStartingCourse;
+  final Set<int> masteredCourses;
   final Set<String> completedGameIds;
   final Map<String, int> gameStars;
   final String? recommendedGameId;
@@ -276,162 +304,256 @@ class _JourneyMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final courseTheme = CourseTheme.forCourse(course);
-    final color = courseTheme.primary;
     final courseTitle =
         'Course $course · ${courseTheme.title} · ${courseTheme.region}';
-    final games = allGames.where((game) => game.course == course).toList();
+    final games = allGames;
     final nextGame = games
-        .where((game) => !completedGameIds.contains(game.id))
+        .where(
+          (game) =>
+              game.course == course && !completedGameIds.contains(game.id),
+        )
         .firstOrNull;
     final suggestedGameId = recommendedGameId ?? nextGame?.id;
-    return Stack(
-      fit: StackFit.expand,
+    return Column(
       children: [
-        Semantics(
-          excludeSemantics: true,
-          child: Image.asset(
-            courseTheme.backgroundAsset,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) =>
-                ColoredBox(color: courseTheme.surface),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            children: [
+              Icon(Icons.explore_rounded, color: courseTheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '$courseTitle · ${games.length} games',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
           ),
         ),
-        ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              child: SizedBox(
-                height: 104,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Semantics(
-                      label: 'MathQuest journey map',
-                      child: Image.asset(
-                        AppAssets.journey,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            ColoredBox(color: courseTheme.surface),
-                      ),
-                    ),
-                    ColoredBox(color: Colors.white.withValues(alpha: 0.56)),
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final mapWidth = constraints.maxWidth;
+              final mapHeight = mapWidth * (2048 / 455);
+              final nodeWidth = mapWidth < 390 ? mapWidth * 0.48 : 184.0;
+              return SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 20),
+                child: Center(
+                  child: SizedBox(
+                    width: mapWidth,
+                    height: mapHeight,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          Icon(
-                            Icons.landscape_rounded,
-                            size: 38,
-                            color: AppColors.navy,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              courseTitle,
-                              style: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(fontWeight: FontWeight.w900),
+                          Semantics(
+                            label: 'MathQuest journey map from the beach, through the forest, to the snow',
+                            child: Image.asset(
+                              AppAssets.journey,
+                              fit: BoxFit.fill,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  ColoredBox(color: courseTheme.surface),
                             ),
                           ),
+                          for (var index = 0; index < games.length; index++)
+                            Positioned(
+                              left:
+                                  ((mapWidth * _nodeX[index]) - (nodeWidth / 2))
+                                      .clamp(4.0, mapWidth - nodeWidth - 4.0)
+                                      .toDouble(),
+                              top:
+                                  mapHeight *
+                                      (0.966 -
+                                          index *
+                                              (0.932 / (games.length - 1))) -
+                                  26,
+                              width: nodeWidth,
+                              height: 52,
+                              child: _JourneyGameNode(
+                                number: index + 1,
+                                game: games[index],
+                                selectedCourse: course,
+                                available: const RecommendationEngine()
+                                    .isCourseAvailable(
+                                      learnerStartingCourse:
+                                          learnerStartingCourse,
+                                      course: games[index].course,
+                                      masteredCourses: masteredCourses,
+                                    ),
+                                recommended: games[index].id == suggestedGameId,
+                                completed: completedGameIds.contains(
+                                  games[index].id,
+                                ),
+                                stars: gameStars[games[index].id] ?? 0,
+                                onTap: () {
+                                  final game = games[index];
+                                  final available = const RecommendationEngine()
+                                      .isCourseAvailable(
+                                        learnerStartingCourse:
+                                            learnerStartingCourse,
+                                        course: game.course,
+                                        masteredCourses: masteredCourses,
+                                      );
+                                  if (!available) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Master the previous course to unlock this adventure.',
+                                        ),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  _showGameQuickView(
+                                    context,
+                                    game,
+                                    gameStars[game.id] ?? 0,
+                                    initialDifficulty:
+                                        game.id == recommendedGameId
+                                        ? recommendedDifficulty ??
+                                              GameDifficulty.medium
+                                        : GameDifficulty.medium,
+                                  );
+                                },
+                              ),
+                            ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            for (var index = 0; index < games.length; index++) ...[
-              Semantics(
-                button: true,
-                label: courseAvailable
-                    ? '${games[index].title}, ${_gameStatus(games[index], suggestedGameId, gameStars, completedGameIds)}'
-                    : '${games[index].title}, locked. Complete course requirements to unlock.',
-                child: Card(
-                  color: Colors.white.withValues(alpha: 0.94),
-                  margin: EdgeInsets.zero,
-                  child: ListTile(
-                    minTileHeight: 64,
-                    leading: CircleAvatar(
-                      backgroundColor: courseAvailable
-                          ? courseTheme.surface
-                          : AppColors.lightGrey,
-                      foregroundColor: AppColors.navy,
-                      child: Icon(
-                        !courseAvailable
-                            ? Icons.lock_outline_rounded
-                            : gameStars[games[index].id] == 3
-                            ? Icons.star_rounded
-                            : completedGameIds.contains(games[index].id)
-                            ? Icons.check_rounded
-                            : games[index].icon,
-                      ),
-                    ),
-                    title: Text(
-                      '${index + 1}. ${games[index].title}',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    subtitle: Text(
-                      !courseAvailable
-                          ? 'Locked'
-                          : gameStars[games[index].id] == 3
-                          ? 'Mastered · 3 stars'
-                          : completedGameIds.contains(games[index].id)
-                          ? 'Completed · ${gameStars[games[index].id] ?? 0} stars'
-                          : games[index].id == suggestedGameId
-                          ? 'Recommended next'
-                          : 'Available',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      if (!courseAvailable) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Master the previous course to unlock this adventure.',
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                      _showGameQuickView(
-                        context,
-                        games[index],
-                        gameStars[games[index].id] ?? 0,
-                        initialDifficulty: games[index].id == recommendedGameId
-                            ? recommendedDifficulty ?? GameDifficulty.medium
-                            : GameDifficulty.medium,
-                      );
-                    },
                   ),
                 ),
-              ),
-              if (index < games.length - 1)
-                Center(
-                  child: Container(
-                    width: 4,
-                    height: 25,
-                    color: color.withValues(alpha: 0.9),
-                  ),
-                ),
-              const SizedBox(height: 8),
-            ],
-          ],
+              );
+            },
+          ),
         ),
       ],
     );
   }
+}
 
-  String _gameStatus(
-    GameEntry game,
-    String? suggestedGameId,
-    Map<String, int> stars,
-    Set<String> completed,
-  ) {
-    if (stars[game.id] == 3) return 'mastered';
-    if (completed.contains(game.id)) return 'completed';
-    if (game.id == suggestedGameId) return 'recommended next';
-    return 'available';
+class _JourneyGameNode extends StatelessWidget {
+  const _JourneyGameNode({
+    required this.number,
+    required this.game,
+    required this.selectedCourse,
+    required this.available,
+    required this.recommended,
+    required this.completed,
+    required this.stars,
+    required this.onTap,
+  });
+
+  final int number;
+  final GameEntry game;
+  final int selectedCourse;
+  final bool available;
+  final bool recommended;
+  final bool completed;
+  final int stars;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final mastered = stars == 3;
+    final status = !available
+        ? 'Locked'
+        : mastered
+        ? 'Mastered'
+        : completed
+        ? 'Completed · $stars stars'
+        : recommended
+        ? 'Recommended next'
+        : 'Available';
+    final icon = !available
+        ? Icons.lock_outline_rounded
+        : mastered
+        ? Icons.star_rounded
+        : completed
+        ? Icons.check_rounded
+        : recommended
+        ? Icons.play_arrow_rounded
+        : game.icon;
+    final courseTheme = CourseTheme.forCourse(game.course);
+
+    return Semantics(
+      button: true,
+      label: 'Game $number, ${game.title}, $status',
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.96),
+        elevation: recommended ? 5 : 2,
+        shadowColor: AppColors.navy.withValues(alpha: 0.35),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          side: BorderSide(
+            color: recommended
+                ? AppColors.gold
+                : game.course == selectedCourse
+                ? AppColors.primaryDark
+                : courseTheme.primary,
+            width: recommended ? 3 : 1.5,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 17,
+                  backgroundColor: available
+                      ? courseTheme.surface
+                      : AppColors.lightGrey,
+                  foregroundColor: AppColors.navy,
+                  child: Text(
+                    '$number',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        game.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.navy,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(
+                        status,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.darkGrey,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(icon, size: 18, color: AppColors.primaryDark),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -626,6 +748,48 @@ void _showGameQuickView(
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 8),
+              ] else if (game.id == 'slot-wars') ...[
+                const Text(
+                  'Sample: MAXIMIZE · _ + _ − _',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+              ] else if (game.id == 'fraction-clash') ...[
+                const Text(
+                  'Sample: 1/2 × 3/4 = ?',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+              ] else if (game.id == 'fair-share') ...[
+                const Text(
+                  'Sample: Share 20 across 2 equal groups',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+              ] else if (game.id == 'factor-frenzy') ...[
+                const Text(
+                  'TARGET 12 · Find every factor card',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+              ] else if (game.id == 'decimal-dash') ...[
+                const Text(
+                  'Sample: Round 4.67 to the nearest tenth',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+              ] else if (game.id == 'math-bingo') ...[
+                const Text(
+                  'Cards 2 · 3 · 4 → claim a board number',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
               ] else if (game.id == 'grid-hunt') ...[
                 const Text(
                   'Sample cards · target 9',
@@ -671,6 +835,18 @@ void _showGameQuickView(
                     ? 'Find the number pattern and fill each missing step.'
                     : game.id == 'pizza-party'
                     ? 'Explore fraction puzzles with colorful, equal pizza slices.'
+                    : game.id == 'slot-wars'
+                    ? 'Place digit cards into equations to maximize, minimize, or reach a target.'
+                    : game.id == 'fraction-clash'
+                    ? 'Build, compare, multiply, and simplify fractions with digit cards.'
+                    : game.id == 'fair-share'
+                    ? 'Distribute every digit card into equal-total groups.'
+                    : game.id == 'factor-frenzy'
+                    ? 'Collect the digit cards that divide the target evenly.'
+                    : game.id == 'decimal-dash'
+                    ? 'Compare, round, and build decimals from digit cards.'
+                    : game.id == 'math-bingo'
+                    ? 'Make numbers on your board using card combinations.'
                     : 'Practice ${_skillForGame(game)} through a quick maths challenge.',
                 textAlign: TextAlign.center,
               ),
@@ -713,6 +889,18 @@ void _showGameQuickView(
                             ? 'Find one consistent skip-counting or multiplication pattern and enter each missing number with the digit pad. Hard can have two blanks. Each round has two tries; hints cost 3 coins. There is no timer.'
                             : game.id == 'pizza-party'
                             ? 'Easy names the red fraction, Medium adds two shares with the same denominator, and Hard finds an equivalent fraction. Each level has eight rounds, two tries per round, and one 3-coin hint per round. Solo is available now; online multiplayer needs a shared session backend.'
+                            : game.id == 'slot-wars'
+                            ? 'Place every 0–9 digit card into the visible equation, then SLAM. Easy uses addition and subtraction, Medium adds multiplication and division, and Hard adds brackets and negative values. Maximize, minimize, or reach the shown target using standard order of operations. Solo only, no timer.'
+                            : game.id == 'fraction-clash'
+                            ? 'Use digit cards 0–9 to build fractions. Easy finds the largest or smallest proper fraction; Medium finds a fraction between two values or multiplies; Hard simplifies fractions and products. Denominator cannot be zero. Solo is available; online multiplayer needs a shared session service.'
+                            : game.id == 'fair-share'
+                            ? 'Use every 0–9 card exactly once across the required number of groups. Easy has 2 groups, Medium 3, and Hard 4. Submit when each group has the same total. Any mathematically valid distribution is accepted. There is no timer.'
+                            : game.id == 'factor-frenzy'
+                            ? 'Tap each 1–9 card that divides the target evenly. Correct factors are collected for +1 coin; wrong cards stay. Easy is 4×4 for 60 seconds with a target up to 25; Medium and Hard are 4×5 for 45 seconds. The grid refreshes every 10 seconds, and Hard changes target each time. Solo only.'
+                            : game.id == 'decimal-dash'
+                            ? 'Easy builds the largest, smallest, or closest decimal from four cards. Medium rounds to a whole number or tenth. Hard converts a simple fraction to a decimal. Use individual 0–9 cards; solo only, no timer.'
+                            : game.id == 'math-bingo'
+                            ? 'Choose 2 or 3 digit cards and make an unclaimed number on your board. Easy adds, Medium multiplies, and Hard allows either operation. Get three in a row to win. Solo and vs AI are available; online Player vs Player needs a shared session service.'
                             : 'Follow the instructions shown when this game is available.',
                       ),
                       actions: [
@@ -742,13 +930,17 @@ String _skillForGame(GameEntry game) => switch (game.id) {
   'math-array' => 'Multiplication & equal groups',
   'number-leap' => 'Number patterns & skip counting',
   'pizza-party' => 'Fractions & equivalent fractions',
-  'fraction-clash' || 'fair-share' => 'Fractions',
-  'decimal-dash' => 'Decimals',
+  'slot-wars' => 'Order of operations & algebraic reasoning',
+  'fraction-clash' => 'Fractions',
+  'fair-share' => 'Division & equal groups',
+  'factor-frenzy' => 'Factors & divisibility',
+  'decimal-dash' => 'Decimals & rounding',
+  'math-bingo' => 'Mixed operations & strategy',
   'quick-grab' => 'Averages',
   _ => 'Number sense',
 };
 
-// TODO(multiplayer): Add online Pizza Party only after a shared session service
+// TODO(multiplayer): Add online fraction sessions only after a shared service
 // can distribute identical challenges and resolve competing submissions.
 void _showGameSetup(
   BuildContext context,
@@ -764,6 +956,10 @@ void _showGameSetup(
     'math-array',
     'number-leap',
     'pizza-party',
+    'slot-wars',
+    'fair-share',
+    'factor-frenzy',
+    'decimal-dash',
   }.contains(game.id);
   showModalBottomSheet<void>(
     context: pageContext,
@@ -795,6 +991,24 @@ void _showGameSetup(
                             enabled: false,
                           ),
                         ]
+                      : game.id == 'fraction-clash'
+                      ? const [
+                          ButtonSegment(value: 'Solo', label: Text('Solo')),
+                          ButtonSegment(
+                            value: 'Local',
+                            label: Text('Local 2-player'),
+                          ),
+                        ]
+                      : game.id == 'math-bingo'
+                      ? const [
+                          ButtonSegment(value: 'Solo', label: Text('Solo')),
+                          ButtonSegment(value: 'vs AI', label: Text('vs AI')),
+                          ButtonSegment(
+                            value: 'Online PvP',
+                            label: Text('Online PvP'),
+                            enabled: false,
+                          ),
+                        ]
                       : const [
                           ButtonSegment(value: 'Solo', label: Text('Solo')),
                           ButtonSegment(value: 'vs AI', label: Text('vs AI')),
@@ -810,6 +1024,20 @@ void _showGameSetup(
                 const SizedBox(height: 6),
                 Text(
                   'Online PvP will be available when server-based sessions are connected.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+              if (game.id == 'fraction-clash') ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Local 2-player shares one device. Online play needs a session server.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+              if (game.id == 'math-bingo') ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Online Player vs Player needs a shared session server. Solo and vs AI work now.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -921,6 +1149,82 @@ void _showGameSetup(
                           ),
                         );
                       }
+                    : game.id == 'slot-wars'
+                    ? () {
+                        Navigator.pop(context);
+                        Navigator.of(pageContext).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => SlotWarsScreen(
+                              initialDifficulty:
+                                  GameDifficulty.values[difficulty.index],
+                            ),
+                          ),
+                        );
+                      }
+                    : game.id == 'fraction-clash'
+                    ? () {
+                        Navigator.pop(context);
+                        Navigator.of(pageContext).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FractionClashScreen(
+                              initialDifficulty:
+                                  GameDifficulty.values[difficulty.index],
+                              localMultiplayer: mode == 'Local',
+                            ),
+                          ),
+                        );
+                      }
+                    : game.id == 'fair-share'
+                    ? () {
+                        Navigator.pop(context);
+                        Navigator.of(pageContext).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FairShareScreen(
+                              initialDifficulty:
+                                  GameDifficulty.values[difficulty.index],
+                            ),
+                          ),
+                        );
+                      }
+                    : game.id == 'factor-frenzy'
+                    ? () {
+                        Navigator.pop(context);
+                        Navigator.of(pageContext).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FactorFrenzyScreen(
+                              initialDifficulty:
+                                  GameDifficulty.values[difficulty.index],
+                            ),
+                          ),
+                        );
+                      }
+                    : game.id == 'decimal-dash'
+                    ? () {
+                        Navigator.pop(context);
+                        Navigator.of(pageContext).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DecimalDashScreen(
+                              initialDifficulty:
+                                  GameDifficulty.values[difficulty.index],
+                            ),
+                          ),
+                        );
+                      }
+                    : game.id == 'math-bingo'
+                    ? () {
+                        Navigator.pop(context);
+                        Navigator.of(pageContext).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => MathBingoScreen(
+                              initialDifficulty:
+                                  GameDifficulty.values[difficulty.index],
+                              mode: mode == 'vs AI'
+                                  ? MathBingoMode.versusAI
+                                  : MathBingoMode.solo,
+                            ),
+                          ),
+                        );
+                      }
                     : null,
                 child: Text(game.available ? 'Start Game' : 'Coming soon'),
               ),
@@ -946,6 +1250,18 @@ void _showGameSetup(
                             ? 'Find a consistent skip-counting or multiplication pattern. Enter each missing number using the digit pad. You have two tries per round; hints cost 3 coins. There is no timer.'
                             : game.id == 'pizza-party'
                             ? 'Solve eight fraction puzzles using the number-card keypad. Easy names fractions, Medium adds matching denominators, and Hard finds equivalent fractions. Hints cost 3 coins. Online multiplayer is planned after a shared session backend is available.'
+                            : game.id == 'slot-wars'
+                            ? 'Place every digit card into the equation slots. SLAM when the arrangement maximizes/minimizes the result or reaches the target. PEMDAS and Hard-level brackets apply. Solo only, untimed, with unlimited rearrangements.'
+                            : game.id == 'fraction-clash'
+                            ? 'Build answers using digit cards. Compare fractions, find any value strictly between the boundaries, multiply, or simplify to lowest terms. Easy has unlimited wrong tries, Medium 8, Hard 6. No timer. Local 2-player passes the same challenge between players; online play needs a shared session backend.'
+                            : game.id == 'fair-share'
+                            ? 'Distribute every digit card exactly once among 2, 3, or 4 groups. All group totals must match. Drag cards or tap a card and use a group’s placement button; tap a placed card to return it. It is solo and untimed.'
+                            : game.id == 'factor-frenzy'
+                            ? 'Tap cards 1–9 that divide the target without a remainder. A correct factor is removed and earns one coin; an incorrect card stays. The board refreshes every 10 seconds. Easy/Medium retain the target, while Hard picks a different target each refresh. Solo, timed, and no refresh countdown is shown.'
+                            : game.id == 'decimal-dash'
+                            ? 'Easy compares built decimals, Medium rounds a decimal to a whole or tenth, and Hard converts familiar fractions. Use the digit cards to build the answer. Solo and untimed.'
+                            : game.id == 'math-bingo'
+                            ? 'Choose 2 or 3 cards and claim the resulting number on your board. Easy uses addition, Medium multiplication, and Hard lets you choose either. Three in a row wins. Solo and vs AI are supported; online PvP is unavailable until a shared session backend is connected. No timer.'
                             : 'Follow the instructions shown when this game is available.',
                       ),
                       actions: [

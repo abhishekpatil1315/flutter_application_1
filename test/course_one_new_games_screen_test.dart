@@ -23,6 +23,41 @@ void main() {
     await ProgressController.initialize();
   });
 
+  testWidgets('journey shows all game nodes over the illustrated map', (
+    tester,
+  ) async {
+    _setPhoneViewport(tester);
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: Scaffold(body: JourneyTab())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Course 1 · Foundations · Beach · 21 games'),
+      findsOneWidget,
+    );
+    expect(find.text('Math Snap'), findsWidgets);
+    expect(find.text('Quick Grab'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<Image>(find.byType(Image))
+          .any(
+            (image) =>
+                image.image is AssetImage &&
+                (image.image as AssetImage).assetName ==
+                    'assets/journey screen_math app.jpg',
+          ),
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Number Builder accepts the optimal number and awards progress', (
     tester,
   ) async {

@@ -7,6 +7,12 @@ import '../games/math_snap/math_snap_screen.dart';
 import '../games/number_leap/number_leap_screen.dart';
 import '../games/number_builder/number_builder_screen.dart';
 import '../games/pizza_party/pizza_party_screen.dart';
+import '../games/slot_wars/slot_wars_screen.dart';
+import '../games/fraction_clash/fraction_clash_screen.dart';
+import '../games/fair_share/fair_share_screen.dart';
+import '../games/factor_frenzy/factor_frenzy_screen.dart';
+import '../games/decimal_dash/decimal_dash_screen.dart';
+import '../games/math_bingo/math_bingo_screen.dart';
 
 class GameEntry {
   const GameEntry({
@@ -100,36 +106,48 @@ const allGames = <GameEntry>[
     title: 'Slot Wars',
     course: 2,
     icon: Icons.center_focus_strong_rounded,
+    builder: _buildSlotWars,
+    available: true,
   ),
   GameEntry(
     id: 'fraction-clash',
     title: 'Fraction Clash',
     course: 2,
     icon: Icons.pie_chart_rounded,
+    builder: _buildFractionClash,
+    available: true,
   ),
   GameEntry(
     id: 'fair-share',
     title: 'Fair Share',
     course: 2,
     icon: Icons.balance_rounded,
+    builder: _buildFairShare,
+    available: true,
   ),
   GameEntry(
     id: 'factor-frenzy',
     title: 'Factor Frenzy',
     course: 2,
     icon: Icons.close_rounded,
+    builder: _buildFactorFrenzy,
+    available: true,
   ),
   GameEntry(
     id: 'decimal-dash',
     title: 'Decimal Dash',
     course: 2,
     icon: Icons.speed_rounded,
+    builder: _buildDecimalDash,
+    available: true,
   ),
   GameEntry(
     id: 'math-bingo',
     title: 'Math Bingo',
     course: 2,
     icon: Icons.grid_3x3_rounded,
+    builder: _buildMathBingo,
+    available: true,
   ),
   GameEntry(
     id: 'ice-trail',
@@ -182,3 +200,18 @@ Widget _buildMathArray(BuildContext context) => const MathArrayScreen();
 Widget _buildNumberLeap(BuildContext context) => const NumberLeapScreen();
 
 Widget _buildPizzaParty(BuildContext context) => const PizzaPartyScreen();
+
+Widget _buildSlotWars(BuildContext context) => const SlotWarsScreen();
+
+Widget _buildFractionClash(BuildContext context) =>
+    const FractionClashScreen();
+
+Widget _buildFairShare(BuildContext context) => const FairShareScreen();
+
+Widget _buildFactorFrenzy(BuildContext context) =>
+    const FactorFrenzyScreen();
+
+Widget _buildDecimalDash(BuildContext context) =>
+    const DecimalDashScreen();
+
+Widget _buildMathBingo(BuildContext context) => const MathBingoScreen();
