@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/number_card.dart';
 import 'math_array_logic.dart';
 
 class MathArrayScreen extends ConsumerStatefulWidget {
@@ -617,37 +618,24 @@ class _DigitPad extends StatelessWidget {
     runSpacing: 8,
     children: [
       for (var digit = 1; digit <= 9; digit++)
-        _DigitButton(
-          digit: digit,
+        SizedBox(
           key: ValueKey('math-array-digit-$digit'),
-          onTap: enabled ? () => onDigit(digit) : null,
+          width: 52,
+          height: 66,
+          child: NumberCard(
+            value: digit,
+            onTap: enabled ? () => onDigit(digit) : null,
+          ),
         ),
-      _DigitButton(
-        digit: 0,
+      SizedBox(
         key: const ValueKey('math-array-digit-0'),
-        onTap: enabled ? () => onDigit(0) : null,
+        width: 52,
+        height: 66,
+        child: NumberCard(
+          value: 0,
+          onTap: enabled ? () => onDigit(0) : null,
+        ),
       ),
     ],
-  );
-}
-
-class _DigitButton extends StatelessWidget {
-  const _DigitButton({required this.digit, required this.onTap, super.key});
-
-  final int digit;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 52,
-    height: 52,
-    child: OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        padding: EdgeInsets.zero,
-        textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
-      ),
-      child: Text('$digit'),
-    ),
   );
 }

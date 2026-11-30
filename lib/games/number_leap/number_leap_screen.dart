@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/number_card.dart';
 import 'number_leap_logic.dart';
 
 class NumberLeapScreen extends ConsumerStatefulWidget {
@@ -484,31 +485,11 @@ class _NumberTile extends StatelessWidget {
   final int index;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => SizedBox(
     key: ValueKey('number-leap-number-$index'),
-    width: 48,
-    height: 56,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: AppColors.courseOne, width: 2),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x1410233F),
-          blurRadius: 4,
-          offset: Offset(0, 2),
-        ),
-      ],
-    ),
-    child: Text(
-      '$value',
-      style: const TextStyle(
-        fontSize: 22,
-        color: AppColors.navy,
-        fontWeight: FontWeight.w900,
-      ),
-    ),
+    width: 72,
+    height: 100,
+    child: NumberCard(value: value),
   );
 }
 
@@ -576,15 +557,23 @@ class _DigitPad extends StatelessWidget {
     runSpacing: 8,
     children: [
       for (var digit = 1; digit <= 9; digit++)
-        _DigitButton(
-          digit: '$digit',
+        SizedBox(
           key: ValueKey('number-leap-digit-$digit'),
-          onTap: enabled ? () => onDigit(digit) : null,
+          width: 52,
+          height: 66,
+          child: NumberCard(
+            value: digit,
+            onTap: enabled ? () => onDigit(digit) : null,
+          ),
         ),
-      _DigitButton(
-        digit: '0',
+      SizedBox(
         key: const ValueKey('number-leap-digit-0'),
-        onTap: enabled ? () => onDigit(0) : null,
+        width: 52,
+        height: 66,
+        child: NumberCard(
+          value: 0,
+          onTap: enabled ? () => onDigit(0) : null,
+        ),
       ),
       SizedBox(
         width: 52,
@@ -596,26 +585,5 @@ class _DigitPad extends StatelessWidget {
         ),
       ),
     ],
-  );
-}
-
-class _DigitButton extends StatelessWidget {
-  const _DigitButton({required this.digit, required this.onTap, super.key});
-
-  final String digit;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 52,
-    height: 52,
-    child: OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        padding: EdgeInsets.zero,
-        textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
-      ),
-      child: Text(digit),
-    ),
   );
 }

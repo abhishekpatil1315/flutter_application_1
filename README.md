@@ -13,8 +13,8 @@ The initial implementation includes the onboarding and UI-only account flow,
 three-step child profiles, course journey map, Rank/Profile/Settings screens,
 Math Snap, Number Builder, Combo Forge, Grid Hunt, Math Array, Number Leap,
 Pizza Party, Slot Wars, Fraction Clash, Fair Share, Factor Frenzy, Decimal
-Dash, Math Bingo, local progress, course mastery gates, and a testable
-performance recommendation engine.
+Dash, Math Bingo, Ice Trail, local progress, course mastery gates, and a
+testable performance recommendation engine.
 Progress is stored locally with
 `shared_preferences`. Authentication, social sign-in, leaderboards, and
 subscriptions are marked as future backend integration points.
@@ -159,6 +159,15 @@ Boards are generated only from reachable results; three in a row wins. Solo and
 Player vs AI are playable without a timer. Online Player vs Player is disabled
 until a shared session service can synchronize boards and claims. Human claims
 award one coin.
+
+## Ice Trail
+
+Ice Trail is a solo Course 3 number-pattern game with five untimed trails per
+session. Easy uses positive addition sequences, Medium uses signed addition
+sequences that may cross zero, and Hard uses multiplication sequences including
+negative values. Choose the missing stepping stone from four options. Wrong
+answers do not advance the trail or cost coins; each correct answer awards 8 XP
+and 12 coins. Difficulty is saved per child profile.
 
 ## Fraction Clash
 

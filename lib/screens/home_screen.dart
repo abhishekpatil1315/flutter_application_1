@@ -20,6 +20,7 @@ import '../games/factor_frenzy/factor_frenzy_screen.dart';
 import '../games/decimal_dash/decimal_dash_screen.dart';
 import '../games/math_bingo/math_bingo_logic.dart';
 import '../games/math_bingo/math_bingo_screen.dart';
+import '../games/ice_trail/ice_trail_screen.dart';
 import '../theme/app_assets.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animal_avatar.dart';
@@ -936,6 +937,7 @@ String _skillForGame(GameEntry game) => switch (game.id) {
   'factor-frenzy' => 'Factors & divisibility',
   'decimal-dash' => 'Decimals & rounding',
   'math-bingo' => 'Mixed operations & strategy',
+  'ice-trail' => 'Integer patterns & operations',
   'quick-grab' => 'Averages',
   _ => 'Number sense',
 };
@@ -960,6 +962,7 @@ void _showGameSetup(
     'fair-share',
     'factor-frenzy',
     'decimal-dash',
+    'ice-trail',
   }.contains(game.id);
   showModalBottomSheet<void>(
     context: pageContext,
@@ -1225,6 +1228,18 @@ void _showGameSetup(
                           ),
                         );
                       }
+                    : game.id == 'ice-trail'
+                    ? () {
+                        Navigator.pop(context);
+                        Navigator.of(pageContext).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => IceTrailScreen(
+                              initialDifficulty:
+                                  GameDifficulty.values[difficulty.index],
+                            ),
+                          ),
+                        );
+                      }
                     : null,
                 child: Text(game.available ? 'Start Game' : 'Coming soon'),
               ),
@@ -1262,6 +1277,8 @@ void _showGameSetup(
                             ? 'Easy compares built decimals, Medium rounds a decimal to a whole or tenth, and Hard converts familiar fractions. Use the digit cards to build the answer. Solo and untimed.'
                             : game.id == 'math-bingo'
                             ? 'Choose 2 or 3 cards and claim the resulting number on your board. Easy uses addition, Medium multiplication, and Hard lets you choose either. Three in a row wins. Solo and vs AI are supported; online PvP is unavailable until a shared session backend is connected. No timer.'
+                            : game.id == 'ice-trail'
+                            ? 'Fill the missing stepping stone in each number pattern. Easy uses positive addition, Medium uses signed jumps across zero, and Hard uses multiplication. Five trails, solo, no timer.'
                             : 'Follow the instructions shown when this game is available.',
                       ),
                       actions: [

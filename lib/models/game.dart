@@ -13,6 +13,7 @@ import '../games/fair_share/fair_share_screen.dart';
 import '../games/factor_frenzy/factor_frenzy_screen.dart';
 import '../games/decimal_dash/decimal_dash_screen.dart';
 import '../games/math_bingo/math_bingo_screen.dart';
+import '../games/ice_trail/ice_trail_screen.dart';
 
 class GameEntry {
   const GameEntry({
@@ -154,6 +155,8 @@ const allGames = <GameEntry>[
     title: 'Ice Trail',
     course: 3,
     icon: Icons.ac_unit_rounded,
+    builder: _buildIceTrail,
+    available: true,
   ),
   GameEntry(
     id: 'ratio-balance',
@@ -215,3 +218,5 @@ Widget _buildDecimalDash(BuildContext context) =>
     const DecimalDashScreen();
 
 Widget _buildMathBingo(BuildContext context) => const MathBingoScreen();
+
+Widget _buildIceTrail(BuildContext context) => const IceTrailScreen();

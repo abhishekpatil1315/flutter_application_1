@@ -9,6 +9,7 @@ import 'package:flutter_application_1/models/child_profile.dart';
 import 'package:flutter_application_1/models/game.dart';
 import 'package:flutter_application_1/models/recommendation_engine.dart';
 import 'package:flutter_application_1/providers/progress_provider.dart';
+import 'package:flutter_application_1/widgets/number_card.dart';
 
 void main() {
   setUp(() async {
@@ -121,13 +122,11 @@ void main() {
     for (var index = 0; index < 5; index++) {
       final tile = find.byKey(ValueKey('number-leap-number-$index'));
       if (tile.evaluate().isNotEmpty) {
-        visible[index] = int.parse(
-          tester
-              .widget<Text>(
-                find.descendant(of: tile, matching: find.byType(Text)),
-              )
-              .data!,
-        );
+        visible[index] = tester
+            .widget<NumberCard>(
+              find.descendant(of: tile, matching: find.byType(NumberCard)),
+            )
+            .value;
       }
     }
     final missingIndex = List.generate(
