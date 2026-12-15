@@ -7,6 +7,7 @@ import 'package:flutter_application_1/games/combo_forge/combo_forge_screen.dart'
 import 'package:flutter_application_1/games/combo_forge/combo_forge_logic.dart';
 import 'package:flutter_application_1/games/number_builder/number_builder_logic.dart';
 import 'package:flutter_application_1/games/number_builder/number_builder_screen.dart';
+import 'package:flutter_application_1/models/child_profile.dart';
 import 'package:flutter_application_1/models/recommendation_engine.dart';
 import 'package:flutter_application_1/providers/progress_provider.dart';
 import 'package:flutter_application_1/screens/home_screen.dart';
@@ -19,11 +20,12 @@ void main() {
       'tutorial.combo-forge': true,
       'tutorial.math-array': true,
       'tutorial.number-leap': true,
+      'tutorial.slot-wars': true,
     });
     await ProgressController.initialize();
   });
 
-  testWidgets('journey shows all game nodes over the illustrated map', (
+  testWidgets('Course 1 shows its game nodes over the beach map', (
     tester,
   ) async {
     _setPhoneViewport(tester);
@@ -39,11 +41,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Course 1 · Foundations · Beach · 21 games'),
+      find.text('Course 1 · Foundations · Beach · 9 games'),
       findsOneWidget,
     );
     expect(find.text('Math Snap'), findsWidgets);
-    expect(find.text('Quick Grab'), findsOneWidget);
+    expect(find.text('Number Trail'), findsOneWidget);
+    expect(find.byKey(const ValueKey('journey-game-slot-wars')), findsNothing);
     expect(
       tester
           .widgetList<Image>(find.byType(Image))
@@ -51,7 +54,97 @@ void main() {
             (image) =>
                 image.image is AssetImage &&
                 (image.image as AssetImage).assetName ==
-                    'assets/journey screen_math app.jpg',
+                    'assets/Course-1BG.png',
+          ),
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Course 2 has its own map and opens games for its grade', (
+    tester,
+  ) async {
+    _setPhoneViewport(tester);
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container
+        .read(progressProvider.notifier)
+        .addProfile(const ChildProfile(name: 'Ari', grade: 3, avatar: 'Fox'));
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: Scaffold(body: JourneyTab())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Course 2 · Reasoning · Forest · 6 games'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('journey-game-slot-wars')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('journey-game-ice-trail')), findsNothing);
+    expect(
+      tester
+          .widgetList<Image>(find.byType(Image))
+          .any(
+            (image) =>
+                image.image is AssetImage &&
+                (image.image as AssetImage).assetName ==
+                    'assets/Course-2BG.png',
+          ),
+      isTrue,
+    );
+
+    final gameNode = find.byKey(const ValueKey('journey-game-slot-wars'));
+    await tester.ensureVisible(gameNode);
+    await tester.tap(gameNode);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Play').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start Game'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Slot Wars'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Course 3 has its own snow map and only its own game nodes', (
+    tester,
+  ) async {
+    _setPhoneViewport(tester);
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container
+        .read(progressProvider.notifier)
+        .addProfile(const ChildProfile(name: 'Sam', grade: 5, avatar: 'Panda'));
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: Scaffold(body: JourneyTab())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Course 3 · Mastery · Snow · 6 games'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('journey-game-ice-trail')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('journey-game-math-bingo')), findsNothing);
+    expect(
+      tester
+          .widgetList<Image>(find.byType(Image))
+          .any(
+            (image) =>
+                image.image is AssetImage &&
+                (image.image as AssetImage).assetName ==
+                    'assets/Course-3BG.png',
           ),
       isTrue,
     );

@@ -14,7 +14,8 @@ three-step child profiles, course journey map, Rank/Profile/Settings screens,
 Math Snap, Number Builder, Combo Forge, Grid Hunt, Math Array, Number Leap,
 Pizza Party, Slot Wars, Fraction Clash, Fair Share, Factor Frenzy, Decimal
 Dash, Math Bingo, Ice Trail, local progress, course mastery gates, and a
-testable performance recommendation engine.
+testable performance recommendation engine. Each course has its own themed
+journey map and shows only that course's game nodes.
 Progress is stored locally with
 `shared_preferences`. Authentication, social sign-in, leaderboards, and
 subscriptions are marked as future backend integration points.

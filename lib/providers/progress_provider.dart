@@ -370,7 +370,7 @@ class ProgressController extends StateNotifier<ProgressState> {
     );
     const engine = RecommendationEngine();
     final gamesInCourse = allGames
-        .where((game) => game.course == course)
+        .where((game) => game.course == course && game.available)
         .map((game) => game.id)
         .toList(growable: false);
     final isFoundationalReview =
@@ -410,7 +410,7 @@ class ProgressController extends StateNotifier<ProgressState> {
     final gameStars = {...state.gameStars, gameId: stars};
     final completed = {...state.completedGameIds, gameId};
     final courseGameIds = allGames
-        .where((game) => game.course == course)
+        .where((game) => game.course == course && game.available)
         .map((game) => game.id);
     final masteredCourses = {...state.masteredCourses};
     if (courseGameIds.isNotEmpty &&

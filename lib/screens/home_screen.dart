@@ -307,7 +307,7 @@ class _JourneyMap extends StatelessWidget {
     final courseTheme = CourseTheme.forCourse(course);
     final courseTitle =
         'Course $course · ${courseTheme.title} · ${courseTheme.region}';
-    final games = allGames;
+    final games = allGames.where((game) => game.course == course).toList();
     final nextGame = games
         .where(
           (game) =>
@@ -338,7 +338,7 @@ class _JourneyMap extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final mapWidth = constraints.maxWidth;
-              final mapHeight = mapWidth * (2048 / 455);
+              final mapHeight = mapWidth * (1920 / 1080);
               final nodeWidth = mapWidth < 390 ? mapWidth * 0.48 : 184.0;
               return SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(8, 4, 8, 20),
@@ -352,12 +352,18 @@ class _JourneyMap extends StatelessWidget {
                         fit: StackFit.expand,
                         children: [
                           Semantics(
-                            label: 'MathQuest journey map from the beach, through the forest, to the snow',
+                            label: 'MathQuest $courseTitle journey map',
                             child: Image.asset(
-                              AppAssets.journey,
-                              fit: BoxFit.fill,
+                              courseTheme.backgroundAsset,
+                              fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) =>
                                   ColoredBox(color: courseTheme.surface),
+                            ),
+                          ),
+                          CustomPaint(
+                            painter: _JourneyPathPainter(
+                              xPositions: _nodeX.take(games.length).toList(),
+                              color: courseTheme.primary,
                             ),
                           ),
                           for (var index = 0; index < games.length; index++)
@@ -367,14 +373,14 @@ class _JourneyMap extends StatelessWidget {
                                       .clamp(4.0, mapWidth - nodeWidth - 4.0)
                                       .toDouble(),
                               top:
-                                  mapHeight *
-                                      (0.966 -
-                                          index *
-                                              (0.932 / (games.length - 1))) -
+                                  _nodeCenterY(index, games.length, mapHeight) -
                                   26,
                               width: nodeWidth,
                               height: 52,
                               child: _JourneyGameNode(
+                                key: ValueKey(
+                                  'journey-game-${games[index].id}',
+                                ),
                                 number: index + 1,
                                 game: games[index],
                                 selectedCourse: course,
@@ -434,6 +440,64 @@ class _JourneyMap extends StatelessWidget {
       ],
     );
   }
+
+  double _nodeCenterY(int index, int count, double height) =>
+      height * (0.88 - (count <= 1 ? 0 : index * (0.76 / (count - 1))));
+}
+
+class _JourneyPathPainter extends CustomPainter {
+  const _JourneyPathPainter({required this.xPositions, required this.color});
+
+  final List<double> xPositions;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (xPositions.length < 2) return;
+    final points = [
+      for (var index = 0; index < xPositions.length; index++)
+        Offset(
+          size.width * xPositions[index],
+          size.height * (0.88 - index * (0.76 / (xPositions.length - 1))),
+        ),
+    ];
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (var index = 1; index < points.length; index++) {
+      final previous = points[index - 1];
+      final current = points[index];
+      final middleY = (previous.dy + current.dy) / 2;
+      path.cubicTo(
+        previous.dx,
+        middleY,
+        current.dx,
+        middleY,
+        current.dx,
+        current.dy,
+      );
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color.withValues(alpha: 0.38)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 12
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.82)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_JourneyPathPainter oldDelegate) =>
+      oldDelegate.xPositions != xPositions || oldDelegate.color != color;
 }
 
 class _JourneyGameNode extends StatelessWidget {
@@ -446,6 +510,7 @@ class _JourneyGameNode extends StatelessWidget {
     required this.completed,
     required this.stars,
     required this.onTap,
+    super.key,
   });
 
   final int number;

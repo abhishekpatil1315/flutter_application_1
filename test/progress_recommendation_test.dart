@@ -66,7 +66,7 @@ void main() {
   );
 
   test(
-    'completing each required game with two stars masters the course',
+    'available games with two stars master the course without placeholders',
     () async {
       for (final gameId in [
         'math-snap',
@@ -76,8 +76,6 @@ void main() {
         'math-array',
         'number-leap',
         'pizza-party',
-        'number-trail',
-        'flip-5',
       ]) {
         await controller.recordGameResult(
           gameId: gameId,
