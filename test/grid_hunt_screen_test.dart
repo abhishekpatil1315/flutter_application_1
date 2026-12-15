@@ -125,7 +125,7 @@ void main() {
     await tester.pumpWidget(
       const ProviderScope(child: MaterialApp(home: HomeScreen())),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
@@ -183,7 +183,7 @@ void main() {
         child: const MaterialApp(home: HomeScreen()),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.textContaining('Reasoning · Forest'), findsOneWidget);
     expect(tester.takeException(), isNull);

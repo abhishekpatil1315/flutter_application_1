@@ -11,26 +11,88 @@ import 'theme/app_theme.dart';
 final _router = GoRouter(
   initialLocation: '/splash',
   routes: [
-    GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
-    GoRoute(path: '/welcome', builder: (context, state) => const WelcomeScreen()),
+    GoRoute(
+      path: '/splash',
+      pageBuilder: (context, state) =>
+          _transitionPage(state, const SplashScreen()),
+    ),
+    GoRoute(
+      path: '/welcome',
+      pageBuilder: (context, state) =>
+          _transitionPage(state, const WelcomeScreen()),
+    ),
     GoRoute(
       path: '/access',
-      builder: (context, state) => AccessScreen(
-        startInSignIn: state.uri.queryParameters['mode'] == 'signin',
+      pageBuilder: (context, state) => _transitionPage(
+        state,
+        AccessScreen(startInSignIn: state.uri.queryParameters['mode'] == 'signin'),
       ),
     ),
     GoRoute(
       path: '/verify',
-      builder: (context, state) => VerifyEmailScreen(email: state.extra as String?),
+      pageBuilder: (context, state) =>
+          _transitionPage(state, VerifyEmailScreen(email: state.extra as String?)),
     ),
-    GoRoute(path: '/profile-setup', builder: (context, state) => const ProfileSetupScreen()),
-    GoRoute(path: '/ready', builder: (context, state) => const ReadyScreen()),
-    GoRoute(path: '/profiles', builder: (context, state) => const ProfileSelectorScreen()),
-    GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
-    GoRoute(path: '/settings', builder: (context, state) => const SettingsTab()),
-    GoRoute(path: '/profile', builder: (context, state) => const ProfileTab()),
-    GoRoute(path: '/achievements', builder: (context, state) => const AchievementScreen()),
+    GoRoute(
+      path: '/profile-setup',
+      pageBuilder: (context, state) =>
+          _transitionPage(state, const ProfileSetupScreen()),
+    ),
+    GoRoute(
+      path: '/ready',
+      pageBuilder: (context, state) => _transitionPage(state, const ReadyScreen()),
+    ),
+    GoRoute(
+      path: '/profiles',
+      pageBuilder: (context, state) =>
+          _transitionPage(state, const ProfileSelectorScreen()),
+    ),
+    GoRoute(
+      path: '/home',
+      pageBuilder: (context, state) => _transitionPage(state, const HomeScreen()),
+    ),
+    GoRoute(
+      path: '/settings',
+      pageBuilder: (context, state) => _transitionPage(state, const SettingsTab()),
+    ),
+    GoRoute(
+      path: '/profile',
+      pageBuilder: (context, state) => _transitionPage(state, const ProfileTab()),
+    ),
+    GoRoute(
+      path: '/achievements',
+      pageBuilder: (context, state) =>
+          _transitionPage(state, const AchievementScreen()),
+    ),
   ],
+);
+
+CustomTransitionPage<void> _transitionPage(
+  GoRouterState state,
+  Widget child,
+) => CustomTransitionPage<void>(
+  key: state.pageKey,
+  child: child,
+  transitionDuration: const Duration(milliseconds: 240),
+  reverseTransitionDuration: const Duration(milliseconds: 200),
+  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    final curvedAnimation = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: curvedAnimation,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.025, 0),
+          end: Offset.zero,
+        ).animate(curvedAnimation),
+        child: child,
+      ),
+    );
+  },
 );
 
 class MathQuestApp extends StatelessWidget {

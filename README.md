@@ -20,6 +20,12 @@ Progress is stored locally with
 `shared_preferences`. Authentication, social sign-in, leaderboards, and
 subscriptions are marked as future backend integration points.
 
+## Animations
+
+Navigation routes use a short fade-and-slide transition with `go_router`.
+Journey-map game nodes use `flutter_animate` for a subtle fade-and-rise
+entrance; these effects are skipped when the device requests reduced motion.
+
 ## Grid Hunt
 
 Grid Hunt is a continuous, turn-based addition game for one child against Prof

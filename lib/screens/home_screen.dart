@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -377,55 +378,61 @@ class _JourneyMap extends StatelessWidget {
                                   26,
                               width: nodeWidth,
                               height: 52,
-                              child: _JourneyGameNode(
-                                key: ValueKey(
-                                  'journey-game-${games[index].id}',
-                                ),
-                                number: index + 1,
-                                game: games[index],
-                                selectedCourse: course,
-                                available: const RecommendationEngine()
-                                    .isCourseAvailable(
-                                      learnerStartingCourse:
-                                          learnerStartingCourse,
-                                      course: games[index].course,
-                                      masteredCourses: masteredCourses,
-                                    ),
-                                recommended: games[index].id == suggestedGameId,
-                                completed: completedGameIds.contains(
-                                  games[index].id,
-                                ),
-                                stars: gameStars[games[index].id] ?? 0,
-                                onTap: () {
-                                  final game = games[index];
-                                  final available = const RecommendationEngine()
+                              child: _animateJourneyEntry(
+                                context,
+                                _JourneyGameNode(
+                                  key: ValueKey(
+                                    'journey-game-${games[index].id}',
+                                  ),
+                                  number: index + 1,
+                                  game: games[index],
+                                  selectedCourse: course,
+                                  available: const RecommendationEngine()
                                       .isCourseAvailable(
                                         learnerStartingCourse:
                                             learnerStartingCourse,
-                                        course: game.course,
+                                        course: games[index].course,
                                         masteredCourses: masteredCourses,
-                                      );
-                                  if (!available) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Master the previous course to unlock this adventure.',
-                                        ),
                                       ),
+                                  recommended:
+                                      games[index].id == suggestedGameId,
+                                  completed: completedGameIds.contains(
+                                    games[index].id,
+                                  ),
+                                  stars: gameStars[games[index].id] ?? 0,
+                                  onTap: () {
+                                    final game = games[index];
+                                    final available =
+                                        const RecommendationEngine()
+                                            .isCourseAvailable(
+                                              learnerStartingCourse:
+                                                  learnerStartingCourse,
+                                              course: game.course,
+                                              masteredCourses: masteredCourses,
+                                            );
+                                    if (!available) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'Master the previous course to unlock this adventure.',
+                                              ),
+                                            ),
+                                          );
+                                      return;
+                                    }
+                                    _showGameQuickView(
+                                      context,
+                                      game,
+                                      gameStars[game.id] ?? 0,
+                                      initialDifficulty:
+                                          game.id == recommendedGameId
+                                          ? recommendedDifficulty ??
+                                                GameDifficulty.medium
+                                          : GameDifficulty.medium,
                                     );
-                                    return;
-                                  }
-                                  _showGameQuickView(
-                                    context,
-                                    game,
-                                    gameStars[game.id] ?? 0,
-                                    initialDifficulty:
-                                        game.id == recommendedGameId
-                                        ? recommendedDifficulty ??
-                                              GameDifficulty.medium
-                                        : GameDifficulty.medium,
-                                  );
-                                },
+                                  },
+                                ),
                               ),
                             ),
                         ],
@@ -443,6 +450,22 @@ class _JourneyMap extends StatelessWidget {
 
   double _nodeCenterY(int index, int count, double height) =>
       height * (0.88 - (count <= 1 ? 0 : index * (0.76 / (count - 1))));
+}
+
+Widget _animateJourneyEntry(BuildContext context, Widget child) {
+  if (MediaQuery.disableAnimationsOf(context)) return child;
+  return child
+      .animate()
+      .fadeIn(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      )
+      .slideY(
+        begin: 0.06,
+        end: 0,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
 }
 
 class _JourneyPathPainter extends CustomPainter {
