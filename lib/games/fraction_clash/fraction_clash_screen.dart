@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animated_game_feedback.dart';
+import '../../widgets/animated_reward_stars.dart';
 import '../../widgets/number_card.dart';
 import 'fraction_clash_logic.dart';
 
@@ -303,10 +305,7 @@ class _FractionClashScreenState extends ConsumerState<FractionClashScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${'★' * stars}${'☆' * (3 - stars)}',
-              style: const TextStyle(fontSize: 32, color: AppColors.gold),
-            ),
+            AnimatedRewardStars(stars: stars),
             if (widget.localMultiplayer)
               Text('Player 1: ${_playerScores[0]} · Player 2: ${_playerScores[1]}')
             else
@@ -560,18 +559,9 @@ class _FractionClashScreenState extends ConsumerState<FractionClashScreen> {
                 ),
                 if (_feedback != null) ...[
                   const SizedBox(height: 8),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _feedback!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: _resolved
-                            ? AppColors.primaryDark
-                            : AppColors.error,
-                      ),
-                    ),
+                  AnimatedGameFeedback(
+                    message: _feedback!,
+                    isPositive: _resolved,
                   ),
                 ],
                 if (_resolved && _answerRevealed)

@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animated_game_feedback.dart';
+import '../../widgets/animated_reward_stars.dart';
 import '../../widgets/number_card.dart';
 import 'factor_frenzy_logic.dart';
 
@@ -255,10 +257,7 @@ class _FactorFrenzyScreenState extends ConsumerState<FactorFrenzyScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${'★' * _stars}${'☆' * (3 - _stars)}',
-              style: const TextStyle(fontSize: 32, color: AppColors.gold),
-            ),
+            AnimatedRewardStars(stars: _stars),
             Text('Factors collected: $_collectedCount'),
             Text('Coins earned: +$_coinsEarned'),
           ],
@@ -510,18 +509,9 @@ class _FactorFrenzyScreenState extends ConsumerState<FactorFrenzyScreen> {
             ),
             if (_feedback != null) ...[
               const SizedBox(height: 10),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  _feedback!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: _feedback!.contains('not a factor')
-                        ? AppColors.error
-                        : AppColors.primaryDark,
-                  ),
-                ),
+              AnimatedGameFeedback(
+                message: _feedback!,
+                isPositive: !_feedback!.contains('not a factor'),
               ),
             ],
             const SizedBox(height: 8),

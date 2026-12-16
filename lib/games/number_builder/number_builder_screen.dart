@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animated_game_feedback.dart';
+import '../../widgets/animated_reward_stars.dart';
 import '../../widgets/number_card.dart';
 import 'number_builder_logic.dart';
 
@@ -237,10 +239,7 @@ class _NumberBuilderScreenState extends ConsumerState<NumberBuilderScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${'★' * stars}${'☆' * (3 - stars)}',
-              style: const TextStyle(fontSize: 32, color: AppColors.gold),
-            ),
+            AnimatedRewardStars(stars: stars),
             Text('Optimal rounds: $_roundsWon of $_roundsPerGame'),
             Text('Rewards: +${_roundsWon * 8} XP · +$_coinsEarned coins'),
           ],
@@ -490,15 +489,9 @@ class _NumberBuilderScreenState extends ConsumerState<NumberBuilderScreen> {
                 ),
                 if (_feedback != null) ...[
                   const SizedBox(height: 16),
-                  Text(
-                    _feedback!,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: _resolved
-                          ? AppColors.primaryDark
-                          : AppColors.error,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  AnimatedGameFeedback(
+                    message: _feedback!,
+                    isPositive: _resolved,
                   ),
                 ],
                 const SizedBox(height: 18),

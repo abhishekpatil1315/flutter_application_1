@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animated_reward_stars.dart';
 import '../../widgets/number_card.dart';
 import 'pizza_party_logic.dart';
 
@@ -308,10 +309,7 @@ class _PizzaPartyScreenState extends ConsumerState<PizzaPartyScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${'★' * stars}${'☆' * (3 - stars)}',
-              style: const TextStyle(fontSize: 32, color: AppColors.gold),
-            ),
+            AnimatedRewardStars(stars: stars),
             Text('Stars earned: $_starsEarned of 24'),
             Text('First-try answers: $_firstTryCorrect of 8'),
             Text('Wallet reward: +$_starsEarned coins'),

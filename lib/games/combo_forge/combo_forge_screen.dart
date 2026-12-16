@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animated_game_feedback.dart';
+import '../../widgets/animated_reward_stars.dart';
 import '../../widgets/number_card.dart';
 import 'combo_forge_logic.dart';
 
@@ -287,10 +289,7 @@ class _ComboForgeScreenState extends ConsumerState<ComboForgeScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${'★' * stars}${'☆' * (3 - stars)}',
-              style: const TextStyle(fontSize: 32, color: AppColors.gold),
-            ),
+            AnimatedRewardStars(stars: stars),
             Text('Targets reached: $_roundsWon of $_roundsPerGame'),
             Text('Score: $_points points'),
             Text('Rewards: +${_roundsWon * 8} XP · +$_coinsEarned coins'),
@@ -549,15 +548,9 @@ class _ComboForgeScreenState extends ConsumerState<ComboForgeScreen> {
                   ),
                   if (_feedback != null) ...[
                     const SizedBox(height: 12),
-                    Text(
-                      _feedback!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: _resolved
-                            ? AppColors.primaryDark
-                            : AppColors.error,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    AnimatedGameFeedback(
+                      message: _feedback!,
+                      isPositive: _resolved,
                     ),
                   ],
                   if (_lastCalculatedResult != null) ...[

@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animated_game_feedback.dart';
+import '../../widgets/animated_reward_stars.dart';
 import '../../widgets/number_card.dart';
 import 'decimal_dash_logic.dart';
 
@@ -264,10 +266,7 @@ class _DecimalDashScreenState extends ConsumerState<DecimalDashScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${'★' * stars}${'☆' * (3 - stars)}',
-              style: const TextStyle(fontSize: 32, color: AppColors.gold),
-            ),
+            AnimatedRewardStars(stars: stars),
             Text('Correct decimals: $_correctRounds of $_roundsPerGame'),
             Text('Rewards: +${_correctRounds * 8} XP · +$_coinsEarned coins'),
           ],
@@ -550,18 +549,9 @@ class _DecimalDashScreenState extends ConsumerState<DecimalDashScreen> {
                 ),
                 if (_feedback != null) ...[
                   const SizedBox(height: 8),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _feedback!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: _resolved
-                            ? AppColors.primaryDark
-                            : AppColors.error,
-                      ),
-                    ),
+                  AnimatedGameFeedback(
+                    message: _feedback!,
+                    isPositive: _resolved,
                   ),
                 ],
                 const SizedBox(height: 8),

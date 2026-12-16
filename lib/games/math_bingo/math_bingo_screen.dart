@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animated_game_feedback.dart';
+import '../../widgets/animated_reward_stars.dart';
 import '../../widgets/number_card.dart';
 import 'math_bingo_logic.dart';
 
@@ -148,7 +150,9 @@ class _MathBingoScreenState extends ConsumerState<MathBingoScreen> {
 
   int? _firstUnclaimedSquare(MathBingoBoard board, int result, Set<int> claimed) {
     for (var index = 0; index < board.values.length; index++) {
-      if (board.values[index] == result && !claimed.contains(index)) return index;
+      if (board.values[index] == result && !claimed.contains(index)) {
+        return index;
+      }
     }
     return null;
   }
@@ -268,10 +272,7 @@ class _MathBingoScreenState extends ConsumerState<MathBingoScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${'★' * stars}${'☆' * (3 - stars)}',
-              style: const TextStyle(fontSize: 32, color: AppColors.gold),
-            ),
+            AnimatedRewardStars(stars: stars),
             Text('Your squares: ${_playerClaimed.length}'),
             if (widget.mode == MathBingoMode.versusAI)
               Text('Prof Penguin: ${_aiClaimed.length}'),
@@ -549,19 +550,10 @@ class _MathBingoScreenState extends ConsumerState<MathBingoScreen> {
             ),
             if (_feedback != null) ...[
               const SizedBox(height: 8),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  _feedback!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: _feedback!.startsWith('Claimed') ||
-                            _feedback!.startsWith('Prof Penguin claimed')
-                        ? AppColors.primaryDark
-                        : AppColors.error,
-                  ),
-                ),
+              AnimatedGameFeedback(
+                message: _feedback!,
+                isPositive: _feedback!.startsWith('Claimed') ||
+                    _feedback!.startsWith('Prof Penguin claimed'),
               ),
             ],
             const SizedBox(height: 8),

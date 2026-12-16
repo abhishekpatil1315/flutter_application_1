@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animated_game_feedback.dart';
+import '../../widgets/animated_reward_stars.dart';
 import '../../widgets/number_card.dart';
 import 'slot_wars_logic.dart';
 
@@ -230,7 +232,7 @@ class _SlotWarsScreenState extends ConsumerState<SlotWarsScreen> {
         content: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('★★★', style: TextStyle(fontSize: 32, color: AppColors.gold)),
+            AnimatedRewardStars(stars: 3),
             Text('All five equations solved!'),
             Text('Rewards: +40 XP · +60 coins'),
           ],
@@ -447,18 +449,9 @@ class _SlotWarsScreenState extends ConsumerState<SlotWarsScreen> {
                 ),
                 if (_feedback != null) ...[
                   const SizedBox(height: 10),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _feedback!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: _resolved
-                            ? AppColors.primaryDark
-                            : AppColors.error,
-                      ),
-                    ),
+                  AnimatedGameFeedback(
+                    message: _feedback!,
+                    isPositive: _resolved,
                   ),
                 ],
                 const SizedBox(height: 12),

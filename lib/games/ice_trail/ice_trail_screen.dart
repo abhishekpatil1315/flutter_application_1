@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animated_game_feedback.dart';
+import '../../widgets/animated_reward_stars.dart';
 import '../../widgets/number_card.dart';
 import 'ice_trail_logic.dart';
 
@@ -169,10 +171,7 @@ class _IceTrailScreenState extends ConsumerState<IceTrailScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${'★' * stars}${'☆' * (3 - stars)}',
-              style: const TextStyle(fontSize: 32, color: AppColors.gold),
-            ),
+            AnimatedRewardStars(stars: stars),
             Text('Correct trails: $_solved of ${_difficulty.rounds}'),
             Text('Rewards: +${_solved * 8} XP · +$_coinsEarned coins'),
           ],
@@ -383,18 +382,9 @@ class _IceTrailScreenState extends ConsumerState<IceTrailScreen> {
                 ),
                 if (_feedback != null) ...[
                   const SizedBox(height: 14),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _feedback!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: _resolved
-                            ? AppColors.primaryDark
-                            : AppColors.error,
-                      ),
-                    ),
+                  AnimatedGameFeedback(
+                    message: _feedback!,
+                    isPositive: _resolved,
                   ),
                 ],
                 const SizedBox(height: 16),

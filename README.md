@@ -24,7 +24,11 @@ subscriptions are marked as future backend integration points.
 
 Navigation routes use a short fade-and-slide transition with `go_router`.
 Journey-map game nodes use `flutter_animate` for a subtle fade-and-rise
-entrance; these effects are skipped when the device requests reduced motion.
+entrance. Number cards lift slightly when selected, and the Home coin total
+animates when rewards change. New card faces fade and scale in, answer feedback
+slides in (with a gentle shake for incorrect answers), and result stars pop in.
+Journey-node icons and status labels animate when progress changes. These
+effects respect the device's reduced-motion setting.
 
 ## Grid Hunt
 

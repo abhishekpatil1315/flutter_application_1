@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/recommendation_engine.dart';
 import '../../providers/progress_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animated_reward_stars.dart';
 import '../../widgets/number_card.dart';
 import 'number_leap_logic.dart';
 
@@ -245,10 +246,7 @@ class _NumberLeapScreenState extends ConsumerState<NumberLeapScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${'★' * stars}${'☆' * (3 - stars)}',
-              style: const TextStyle(fontSize: 32, color: AppColors.gold),
-            ),
+            AnimatedRewardStars(stars: stars),
             Text('Correct rounds: $_roundsWon of ${_difficulty.rounds}'),
             Text('First try: $_firstTryWins · +${_roundsWon * 8} XP'),
           ],
