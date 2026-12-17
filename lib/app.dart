@@ -73,8 +73,8 @@ CustomTransitionPage<void> _transitionPage(
 ) => CustomTransitionPage<void>(
   key: state.pageKey,
   child: child,
-  transitionDuration: const Duration(milliseconds: 240),
-  reverseTransitionDuration: const Duration(milliseconds: 200),
+  transitionDuration: const Duration(milliseconds: 180),
+  reverseTransitionDuration: const Duration(milliseconds: 150),
   transitionsBuilder: (context, animation, secondaryAnimation, child) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
     final curvedAnimation = CurvedAnimation(
@@ -86,7 +86,7 @@ CustomTransitionPage<void> _transitionPage(
       opacity: curvedAnimation,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0.025, 0),
+          begin: const Offset(0.015, 0),
           end: Offset.zero,
         ).animate(curvedAnimation),
         child: child,
